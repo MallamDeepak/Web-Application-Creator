@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AutoSDLC API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: sessions
+    description: Analysis session operations
+  - name: upload
+    description: Code upload operations
+  - name: reports
+    description: Report operations
+  - name: findings
+    description: Security findings operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,169 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List all analysis sessions
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a new analysis session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSessionBody"
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a session by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /sessions/{id}/agents:
+    get:
+      operationId: getSessionAgents
+      tags: [sessions]
+      summary: Get agent states for a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Agent states
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentState"
+
+  /sessions/stats:
+    get:
+      operationId: getSessionStats
+      tags: [sessions]
+      summary: Get overall session statistics
+      responses:
+        "200":
+          description: Session statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionStats"
+
+  /upload:
+    post:
+      operationId: uploadCode
+      tags: [upload]
+      summary: Upload a ZIP file or Git URL for analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadBody"
+      responses:
+        "200":
+          description: Upload accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadResponse"
+
+  /reports/{sessionId}:
+    get:
+      operationId: getReport
+      tags: [reports]
+      summary: Get the full analysis report for a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analysis report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+        "404":
+          description: Report not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /findings/{sessionId}:
+    get:
+      operationId: getFindings
+      tags: [findings]
+      summary: Get security findings for a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: severity
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [critical, high, medium, low, info]
+      responses:
+        "200":
+          description: Security findings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Finding"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +204,362 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    SessionStatus:
+      type: string
+      enum: [pending, running, complete, error]
+
+    AgentName:
+      type: string
+      enum:
+        - architect
+        - coder
+        - complexity
+        - test_gen
+        - vision
+        - security
+        - patcher
+        - reviewer
+        - deployer
+
+    AgentStatus:
+      type: string
+      enum: [waiting, running, complete, error, skipped]
+
+    FindingSeverity:
+      type: string
+      enum: [critical, high, medium, low, info]
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        repoName:
+          type: string
+        repoUrl:
+          type: string
+        status:
+          $ref: "#/components/schemas/SessionStatus"
+        currentAgent:
+          $ref: "#/components/schemas/AgentName"
+        progress:
+          type: number
+          description: Overall progress percentage 0-100
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        errorMessage:
+          type: string
+        techStack:
+          type: array
+          items:
+            type: string
+        fileCount:
+          type: integer
+        linesOfCode:
+          type: integer
+      required:
+        - id
+        - repoName
+        - status
+        - progress
+        - createdAt
+        - updatedAt
+
+    AgentState:
+      type: object
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        agent:
+          $ref: "#/components/schemas/AgentName"
+        phase:
+          type: integer
+          description: Phase number 1-5
+        status:
+          $ref: "#/components/schemas/AgentStatus"
+        message:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        durationMs:
+          type: integer
+      required:
+        - id
+        - sessionId
+        - agent
+        - phase
+        - status
+
+    SessionStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        pending:
+          type: integer
+        running:
+          type: integer
+        complete:
+          type: integer
+        error:
+          type: integer
+        avgDurationMs:
+          type: integer
+        totalFindings:
+          type: integer
+        criticalFindings:
+          type: integer
+      required:
+        - total
+        - pending
+        - running
+        - complete
+        - error
+        - avgDurationMs
+        - totalFindings
+        - criticalFindings
+
+    CreateSessionBody:
+      type: object
+      properties:
+        repoName:
+          type: string
+        repoUrl:
+          type: string
+        sourceType:
+          type: string
+          enum: [zip, git]
+      required:
+        - repoName
+        - sourceType
+
+    UploadBody:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        gitUrl:
+          type: string
+        sourceType:
+          type: string
+          enum: [zip, git]
+      required:
+        - sessionId
+        - sourceType
+
+    UploadResponse:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        status:
+          type: string
+        message:
+          type: string
+      required:
+        - sessionId
+        - status
+        - message
+
+    Finding:
+      type: object
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        agent:
+          type: string
+        severity:
+          $ref: "#/components/schemas/FindingSeverity"
+        type:
+          type: string
+          description: Finding type (e.g. CWE-79, SQLi, SSRF)
+        cweId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        file:
+          type: string
+        line:
+          type: integer
+        patch:
+          type: string
+          description: Git-format diff patch
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - sessionId
+        - agent
+        - severity
+        - type
+        - title
+        - description
+        - createdAt
+
+    Report:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        session:
+          $ref: "#/components/schemas/Session"
+        mermaidDiagram:
+          type: string
+          description: Mermaid.js architecture diagram
+        techSpec:
+          type: string
+          description: Markdown technical specification document
+        complexityReport:
+          type: object
+          properties:
+            avgComplexity:
+              type: number
+            maxComplexity:
+              type: number
+            hotspots:
+              type: array
+              items:
+                type: object
+                properties:
+                  file:
+                    type: string
+                  function:
+                    type: string
+                  complexity:
+                    type: number
+                  bigO:
+                    type: string
+                required:
+                  - file
+                  - function
+                  - complexity
+                  - bigO
+          required:
+            - avgComplexity
+            - maxComplexity
+            - hotspots
+        testCoverage:
+          type: object
+          properties:
+            percentage:
+              type: number
+            totalTests:
+              type: integer
+            passed:
+              type: integer
+            failed:
+              type: integer
+            suites:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  type:
+                    type: string
+                    enum: [pytest, jest]
+                  passed:
+                    type: integer
+                  failed:
+                    type: integer
+                required:
+                  - name
+                  - type
+                  - passed
+                  - failed
+          required:
+            - percentage
+            - totalTests
+            - passed
+            - failed
+            - suites
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Finding"
+        deployArtifacts:
+          type: object
+          properties:
+            githubActionsYaml:
+              type: string
+            dockerComposeYaml:
+              type: string
+            deploymentGuide:
+              type: string
+            envExample:
+              type: string
+          required:
+            - githubActionsYaml
+            - dockerComposeYaml
+            - deploymentGuide
+            - envExample
+        wcagReport:
+          type: object
+          properties:
+            score:
+              type: number
+            level:
+              type: string
+            issues:
+              type: array
+              items:
+                type: object
+                properties:
+                  criterion:
+                    type: string
+                  description:
+                    type: string
+                  severity:
+                    type: string
+                required:
+                  - criterion
+                  - description
+                  - severity
+          required:
+            - score
+            - level
+            - issues
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - sessionId
+        - session
+        - mermaidDiagram
+        - techSpec
+        - complexityReport
+        - testCoverage
+        - findings
+        - deployArtifacts
+        - wcagReport
+        - createdAt

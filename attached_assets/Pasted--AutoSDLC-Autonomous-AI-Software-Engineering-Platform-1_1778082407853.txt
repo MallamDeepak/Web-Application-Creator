@@ -1,0 +1,706 @@
+
+AutoSDLC
+Autonomous AI Software Engineering Platform
+100% Free Stack Edition
+Full Project Document
+Requirements  |  Architecture  |  Free Stack  |  Code  |  Deployment  |  Roadmap
+Attribute	Value
+Document Type	Full Project Document (Free Stack)
+Version	1.0
+Date	April 2025
+LLM Stack	Ollama (local) + Groq API + Gemini Flash
+Cloud Cost	$0/month during development
+Status	Ready to Build
+ 
+1. Project Overview
+AutoSDLC is a multi-agent autonomous AI platform that covers the full Software Development Life Cycle — from reverse-engineering an uploaded codebase all the way through security red-teaming, self-healing patches, and deployment artifact generation. This edition uses an entirely free and open-source tool stack, costing $0 during development.
+
+1.1 Vision
+Build an AI system that understands the intent of the developer who wrote the code — not just its syntax. By combining Static Analysis (reading code), Dynamic Analysis (running code), and Visual Analysis (seeing the rendered UI) into a closed-loop agentic workflow, AutoSDLC provides a 360-degree engineering review with zero ongoing cost.
+
+1.2 The Free-Stack Principle
+Every paid component in the original design has a zero-cost replacement. The system is designed so you can start building on a laptop today with no credit card required:
+•	Ollama replaces Claude / GPT-4o for local LLM inference
+•	Groq free API replaces paid cloud LLM calls when internet is available
+•	Gemini 1.5 Flash free tier replaces GPT-4o for vision/UI analysis
+•	ChromaDB (self-hosted) replaces Pinecone for vector storage
+•	Docker Compose replaces AWS EKS for local orchestration
+•	Supabase / Neon free tier replaces AWS RDS for the database
+•	Railway + Vercel free tier replaces paid cloud hosting
+•	GitHub Actions (public repo) replaces paid CI/CD
+
+1.3 System at a Glance
+Attribute	Detail
+App Type	Agentic AI Web Platform (SaaS)
+Backend	Python 3.11+ — FastAPI + LangGraph + Celery
+Frontend	TypeScript — Next.js 14 + Tailwind CSS
+Primary LLM	Ollama (local) — Codestral / Llama 3.3 / Mistral
+Vision LLM	Google Gemini 1.5 Flash (free API)
+Fallback LLM	Groq API — Llama 3.3 70B (free tier)
+Vector Store	ChromaDB (self-hosted Docker container)
+Database	PostgreSQL — local Docker or Supabase free tier
+Cache / Queue	Redis (Docker) + Celery workers
+Sandbox	Docker-in-Docker (isolated network)
+Dev Cost	$0 — fully local development
+Deploy Cost	~$0 — Railway + Vercel + Supabase free tiers
+ 
+2. Complete Free Tool Stack
+2.1 LLM / AI Layer (replaces Claude + GPT-4o)
+Tool	Role	Free Limit	Install
+Ollama	Primary local LLM runtime	Unlimited (runs on your GPU/CPU)	ollama.ai — brew install ollama
+Codestral (via Ollama)	Code analysis, generation, review	Unlimited local	ollama pull codestral
+Llama 3.3 (via Ollama)	General reasoning agent	Unlimited local	ollama pull llama3.3
+LLaVA (via Ollama)	Vision — UI screenshot analysis	Unlimited local	ollama pull llava
+Groq API	Fast cloud LLM fallback	Free — 30 req/min, 6k tokens/min	console.groq.com — free key
+Gemini 1.5 Flash	Vision + multimodal (better than LLaVA)	Free — 15 RPM, 1M tokens/day	aistudio.google.com — free key
+Mistral 7B (Ollama)	Lightweight reasoning on low RAM	Unlimited local	ollama pull mistral
+
+Note: For machines with less than 16GB RAM, use Mistral 7B or Phi-3 Mini. For 16GB+, Codestral is the best coding model available free.
+
+2.2 Backend Framework
+Tool	Purpose	Version	Install
+FastAPI	REST API + WebSocket server	0.111+	pip install fastapi uvicorn
+LangGraph	Multi-agent state machine	0.2+	pip install langgraph
+LangChain	LLM tool integrations	0.2+	pip install langchain
+Celery	Async task worker	5.4+	pip install celery
+SQLAlchemy	ORM for PostgreSQL	2.0+	pip install sqlalchemy
+Alembic	Database migrations	1.13+	pip install alembic
+Pydantic	Data validation	2.x	pip install pydantic
+python-dotenv	Env var management	1.x	pip install python-dotenv
+httpx	Async HTTP client	0.27+	pip install httpx
+websockets	WebSocket support	12.x	pip install websockets
+
+2.3 AI / Code Analysis Tools
+Tool	Purpose	Version	Install
+Tree-sitter	AST parsing (15+ languages)	0.21+	pip install tree-sitter
+LlamaIndex	RAG / codebase indexing	0.10+	pip install llama-index
+ChromaDB	Vector store (local)	0.5+	pip install chromadb
+Semgrep OSS	Static security analysis	Latest	pip install semgrep
+Bandit	Python security scanner	1.7+	pip install bandit
+OWASP ZAP	Dynamic web app pentesting	2.15+	docker pull ghcr.io/zaproxy/zaproxy
+Playwright	Headless browser / UI screenshots	1.44+	pip install playwright && playwright install
+cProfile	Python performance profiler	Built-in	import cProfile
+radon	Code complexity metrics	6.x	pip install radon
+
+2.4 Frontend
+Tool	Purpose	Version	Install
+Next.js	React framework (App Router)	14+	npx create-next-app@latest
+TypeScript	Type-safe JavaScript	5.x	included in Next.js
+Tailwind CSS	Utility CSS framework	3.4+	npm install tailwindcss
+Zustand	Lightweight state management	4.x	npm install zustand
+socket.io-client	WebSocket real-time updates	4.x	npm install socket.io-client
+Mermaid.js	Architecture diagram rendering	10.x	npm install mermaid
+Monaco Editor	In-browser code viewer	0.46+	npm install @monaco-editor/react
+Recharts	Charts for complexity + coverage	2.x	npm install recharts
+shadcn/ui	Pre-built UI components	Latest	npx shadcn-ui@latest init
+
+2.5 Database, Cache, Infra
+Tool	Purpose	Free Option	Paid Alternative
+PostgreSQL	Main relational database	Local Docker / Supabase / Neon	AWS RDS ~$30/mo
+Redis	Task queue + cache	Local Docker / Upstash 10k req/day	AWS ElastiCache ~$15/mo
+Docker Engine	Sandbox runtime	Free forever	—
+Docker Compose	Local multi-service orchestration	Free forever	—
+GitHub Actions	CI/CD pipeline	Unlimited for public repos	—
+Vercel	Frontend hosting	Hobby tier — free forever	Pro $20/mo
+Railway	Backend hosting	$5 free credit/month	Pay-as-you-go
+Supabase	Hosted PostgreSQL	500MB + 2 projects free	Pro $25/mo
+Neon DB	Serverless PostgreSQL	0.5GB + branching free	Pro $19/mo
+Cloudflare	CDN + DNS	Free forever	Pro $20/mo
+ 
+3. System Architecture
+3.1 High-Level Architecture
+The system is a monorepo containing three services that communicate via HTTP/WebSocket internally. All AI processing happens through a task queue so the API remains non-blocking. The Docker sandbox runs as an isolated sub-network that the Security Agent can attack without touching external hosts.
+
+Layer	Service	Technology	Runs On
+API	FastAPI server	Python + uvicorn	Port 8000
+Worker	Celery worker	Python + Redis broker	Background process
+Frontend	Next.js app	TypeScript + React	Port 3000
+Vector DB	ChromaDB	Docker container	Port 8001
+Cache/Queue	Redis	Docker container	Port 6379
+Database	PostgreSQL	Docker container	Port 5432
+LLM	Ollama	Native or Docker	Port 11434
+Sandbox	User app container	Docker (isolated)	Dynamic port
+
+3.2 LangGraph Agent State Machine
+All analysis is orchestrated by a LangGraph graph. Each node in the graph is one specialised agent. The graph passes a shared AgentState object between nodes. The Reviewer Agent is the circuit-breaker — it validates that a security patch does not break existing tests before delivering results to the user.
+
+Agent	Trigger	Input	Output	LLM Used
+ArchitectAgent	Session start	Repo ZIP / Git URL	AST index, Mermaid blueprint	Codestral
+CoderAgent	After Architect	AST index, file contents	Refactor suggestions, Big-O report	Codestral
+ComplexityAgent	After Coder	Function list	cProfile results, radon scores	Codestral
+TestAgent	After Complexity	Function signatures	PyTest / Jest suites	Codestral
+VisionAgent	After Docker start	Playwright screenshots (PNG)	WCAG report, layout issues	Gemini Flash
+SecurityAgent	After Vision	Running container URL	Semgrep + ZAP findings (JSON)	Codestral
+PatcherAgent	After Security	Confirmed CVEs	Git diff patch files	Codestral
+ReviewerAgent	After Patcher	Patches + test suite	Pass/Fail + merged report	Codestral
+DeployerAgent	After Reviewer	Tech stack metadata	CI/CD YAML, docker-compose, guide	Codestral
+
+3.3 WebSocket Streaming
+Every agent emits progress events over a WebSocket connection to the frontend. The frontend displays a live phase card per agent — the user sees exactly which agent is running and what it found, in real time.
+
+# Event schema sent over WebSocket
+{ "event": "agent_progress",
+  "session_id": "abc123",
+  "agent": "SecurityAgent",
+  "phase": 4,
+  "status": "running",   # running | complete | error
+  "message": "Running Semgrep OWASP ruleset...",
+  "data": { ... }        # agent-specific payload
+}
+ 
+4. Full Project Directory Structure
+The repository is a monorepo. Backend and frontend are independent packages under the same Git repo. The infra/ directory contains Docker Compose files and optional Terraform for when you eventually scale to cloud.
+
+autosdlc/                              # Monorepo root
+├── .env.example                       # Copy to .env and fill values
+├── .gitignore
+├── README.md
+├── Makefile                           # make dev / make test / make lint
+├── docker-compose.yml                 # Full local dev stack
+├── docker-compose.prod.yml            # Production overrides
+│
+├── backend/
+│   ├── Dockerfile
+│   ├── pyproject.toml                 # Poetry dependencies
+│   ├── poetry.lock
+│   ├── alembic.ini
+│   ├── alembic/
+│   │   ├── env.py
+│   │   └── versions/                  # Migration files
+│   │
+│   └── app/
+│       ├── main.py                    # FastAPI app entrypoint
+│       ├── config.py                  # Settings via pydantic-settings
+│       │
+│       ├── api/
+│       │   ├── routes/
+│       │   │   ├── sessions.py        # POST /sessions, GET /sessions/{id}
+│       │   │   ├── reports.py         # GET /reports/{session_id}
+│       │   │   ├── uploads.py         # POST /upload (ZIP / git URL)
+│       │   │   └── ws.py              # WebSocket /ws/{session_id}
+│       │   └── deps.py                # Auth, DB session
+│       │
+│       ├── agents/
+│       │   ├── graph.py               # LangGraph StateGraph definition
+│       │   ├── state.py               # AgentState TypedDict
+│       │   ├── architect.py           # Phase 1 — AST + blueprint
+│       │   ├── coder.py               # Phase 2 — code quality
+│       │   ├── complexity.py          # Phase 2 — Big-O + profiling
+│       │   ├── test_gen.py            # Phase 3 — test suite generation
+│       │   ├── vision.py              # Phase 3 — UI/UX screenshot review
+│       │   ├── security.py            # Phase 4 — Semgrep + ZAP
+│       │   ├── patcher.py             # Phase 4 — Git diff generation
+│       │   ├── reviewer.py            # Phase 4 — patch validation
+│       │   └── deployer.py            # Phase 5 — CI/CD + docker-compose
+│       │
+│       ├── tools/
+│       │   ├── ast_tools.py           # Tree-sitter wrappers
+│       │   ├── llm_tools.py           # Ollama + Groq + Gemini clients
+│       │   ├── docker_tools.py        # Docker SDK — build, run, destroy
+│       │   ├── browser_tools.py       # Playwright screenshot capture
+│       │   ├── security_tools.py      # Semgrep + Bandit + ZAP runners
+│       │   ├── git_tools.py           # Patch generation
+│       │   └── vector_tools.py        # ChromaDB CRUD
+│       │
+│       ├── models/                    # SQLAlchemy ORM
+│       │   ├── base.py
+│       │   ├── session.py
+│       │   ├── finding.py
+│       │   └── report.py
+│       │
+│       ├── services/
+│       │   ├── ingestion.py           # Repo unzip + file walker
+│       │   ├── vector_store.py        # ChromaDB integration
+│       │   ├── sandbox.py             # Docker sandbox lifecycle
+│       │   └── report_builder.py      # Merge all findings into report
+│       │
+│       ├── workers/
+│       │   ├── celery_app.py          # Celery + Redis config
+│       │   └── tasks.py               # run_analysis task
+│       │
+│       └── core/
+│           ├── logging.py             # Structured JSON logger
+│           └── security.py            # JWT auth middleware
+│
+├── frontend/
+│   ├── Dockerfile
+│   ├── package.json
+│   ├── next.config.ts
+│   ├── tailwind.config.ts
+│   ├── tsconfig.json
+│   ├── public/
+│   └── src/
+│       ├── app/                       # Next.js App Router
+│       │   ├── layout.tsx
+│       │   ├── page.tsx               # Landing + upload page
+│       │   ├── session/
+│       │   │   └── [id]/
+│       │   │       ├── page.tsx       # Live dashboard (WebSocket)
+│       │   │       └── report/
+│       │   │           └── page.tsx   # Final report viewer
+│       │   └── api/                   # Next.js API routes (BFF)
+│       │
+│       ├── components/
+│       │   ├── upload/                # Drag-drop ZIP uploader
+│       │   ├── dashboard/             # Phase progress cards
+│       │   ├── diagram/               # Mermaid.js renderer
+│       │   ├── code-viewer/           # Monaco editor panel
+│       │   ├── findings/              # Security findings table
+│       │   └── report/                # Downloadable report
+│       │
+│       ├── hooks/
+│       │   ├── useWebSocket.ts        # Real-time progress hook
+│       │   └── useSession.ts
+│       │
+│       ├── store/                     # Zustand global state
+│       │   └── session.ts
+│       │
+│       └── lib/
+│           ├── api.ts                 # API client (fetch wrappers)
+│           └── types.ts               # Shared TypeScript types
+│
+├── infra/
+│   ├── docker-compose.dev.yml         # Local dev services only
+│   └── terraform/                     # Optional — for future cloud
+│       └── main.tf
+│
+└── .github/
+    └── workflows/
+        ├── ci.yml                     # Lint + test on every PR
+        └── cd.yml                     # Deploy to Railway + Vercel on main
+ 
+5. Key Source Files & Code
+5.1 docker-compose.yml (Full Local Stack)
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: autosdlc
+      POSTGRES_USER: autosdlc
+      POSTGRES_PASSWORD: autosdlc
+    ports: ['5432:5432']
+    volumes: ['pgdata:/var/lib/postgresql/data']
+
+  redis:
+    image: redis:7-alpine
+    ports: ['6379:6379']
+
+  chromadb:
+    image: chromadb/chroma:latest
+    ports: ['8001:8000']
+    volumes: ['chromadb_data:/chroma/chroma']
+
+  ollama:
+    image: ollama/ollama:latest
+    ports: ['11434:11434']
+    volumes: ['ollama_models:/root/.ollama']
+    # Add 'deploy: resources: reservations: devices:' for GPU
+
+  backend:
+    build: ./backend
+    ports: ['8000:8000']
+    env_file: .env
+    depends_on: [postgres, redis, chromadb, ollama]
+    volumes: ['/var/run/docker.sock:/var/run/docker.sock']
+
+  worker:
+    build: ./backend
+    command: celery -A app.workers.celery_app worker --loglevel=info
+    env_file: .env
+    depends_on: [postgres, redis, chromadb, ollama]
+    volumes: ['/var/run/docker.sock:/var/run/docker.sock']
+
+  frontend:
+    build: ./frontend
+    ports: ['3000:3000']
+    env_file: .env
+    depends_on: [backend]
+
+volumes:
+  pgdata:
+  chromadb_data:
+  ollama_models:
+
+5.2 .env.example
+# ── LLM (all free) ──────────────────────
+OLLAMA_BASE_URL=http://ollama:11434
+OLLAMA_MODEL=codestral                  # or llama3.3, mistral
+OLLAMA_VISION_MODEL=llava
+GROQ_API_KEY=your_groq_key_here         # free at console.groq.com
+GROQ_MODEL=llama-3.3-70b-versatile
+GEMINI_API_KEY=your_gemini_key_here     # free at aistudio.google.com
+GEMINI_MODEL=gemini-1.5-flash
+
+# ── Database ────────────────────────────
+DATABASE_URL=postgresql://autosdlc:autosdlc@postgres:5432/autosdlc
+# For Supabase: DATABASE_URL=postgresql://...@db.xxx.supabase.co:5432/postgres
+
+# ── Redis ───────────────────────────────
+REDIS_URL=redis://redis:6379/0
+# For Upstash: REDIS_URL=redis://default:xxx@xxx.upstash.io:6379
+
+# ── ChromaDB ────────────────────────────
+CHROMA_HOST=chromadb
+CHROMA_PORT=8000
+
+# ── App ─────────────────────────────────
+SECRET_KEY=change_me_use_openssl_rand_hex_32
+ALLOWED_DOCKER_CIDR=172.17.0.0/16       # Safety: pentest only hits this range
+MAX_SANDBOX_TTL=3600
+
+# ── Frontend ────────────────────────────
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_WS_URL=ws://localhost:8000
+
+5.3 app/tools/llm_tools.py — Multi-Provider LLM Client
+import os, httpx
+from langchain_community.llms import Ollama
+from langchain_groq import ChatGroq
+import google.generativeai as genai
+
+def get_code_llm():
+    """Returns Ollama for code tasks. Falls back to Groq if offline."""
+    try:
+        llm = Ollama(base_url=os.getenv('OLLAMA_BASE_URL'),
+                     model=os.getenv('OLLAMA_MODEL', 'codestral'))
+        llm.invoke('ping')   # health check
+        return llm
+    except Exception:
+        return ChatGroq(api_key=os.getenv('GROQ_API_KEY'),
+                        model=os.getenv('GROQ_MODEL'))
+
+def get_vision_llm():
+    """Returns Gemini Flash for vision tasks (free 15 RPM tier)."""
+    genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
+    return genai.GenerativeModel(os.getenv('GEMINI_MODEL', 'gemini-1.5-flash'))
+
+def vision_analyse(image_bytes: bytes, prompt: str) -> str:
+    import PIL.Image, io
+    model = get_vision_llm()
+    img = PIL.Image.open(io.BytesIO(image_bytes))
+    response = model.generate_content([prompt, img])
+    return response.text
+
+5.4 app/agents/graph.py — LangGraph State Machine
+from langgraph.graph import StateGraph, END
+from app.agents.state import AgentState
+from app.agents import (architect, coder, complexity,
+    test_gen, vision, security, patcher, reviewer, deployer)
+
+def build_graph() -> StateGraph:
+    g = StateGraph(AgentState)
+    g.add_node('architect',  architect.run)
+    g.add_node('coder',      coder.run)
+    g.add_node('complexity', complexity.run)
+    g.add_node('test_gen',   test_gen.run)
+    g.add_node('vision',     vision.run)
+    g.add_node('security',   security.run)
+    g.add_node('patcher',    patcher.run)
+    g.add_node('reviewer',   reviewer.run)
+    g.add_node('deployer',   deployer.run)
+
+    g.set_entry_point('architect')
+    g.add_edge('architect',  'coder')
+    g.add_edge('coder',      'complexity')
+    g.add_edge('complexity', 'test_gen')
+    g.add_edge('test_gen',   'vision')
+    g.add_edge('vision',     'security')
+    g.add_edge('security',   'patcher')
+    g.add_edge('patcher',    'reviewer')
+    g.add_edge('reviewer',   'deployer')
+    g.add_edge('deployer',   END)
+    return g.compile()
+
+5.5 app/tools/security_tools.py — Semgrep + ZAP
+import subprocess, json, os
+
+def run_semgrep(repo_path: str) -> list[dict]:
+    result = subprocess.run([
+        'semgrep', '--config', 'p/owasp-top-ten',
+        '--config', 'p/secrets', '--json', repo_path
+    ], capture_output=True, text=True)
+    return json.loads(result.stdout).get('results', [])
+
+def run_bandit(repo_path: str) -> list[dict]:
+    result = subprocess.run([
+        'bandit', '-r', repo_path, '-f', 'json', '-q'
+    ], capture_output=True, text=True)
+    return json.loads(result.stdout).get('results', [])
+
+def run_zap_scan(target_url: str) -> list[dict]:
+    # SAFETY: target_url MUST match ALLOWED_DOCKER_CIDR
+    import ipaddress, re
+    host = re.search(r'https?://([^/:]+)', target_url).group(1)
+    allowed = os.getenv('ALLOWED_DOCKER_CIDR', '172.17.0.0/16')
+    net = ipaddress.ip_network(allowed)
+    if ipaddress.ip_address(host) not in net:
+        raise ValueError(f'Target {host} is outside allowed CIDR — blocked.')
+    result = subprocess.run([
+        'docker', 'run', '--rm', '--network', 'autosdlc_sandbox',
+        'ghcr.io/zaproxy/zaproxy:stable',
+        'zap-baseline.py', '-t', target_url, '-J', '/zap/results.json'
+    ], capture_output=True, text=True)
+    return json.loads(result.stdout) if result.stdout else []
+
+5.6 app/tools/docker_tools.py — Sandbox Manager
+import docker, uuid, os
+
+client = docker.from_env()
+
+def build_and_run(session_id: str, repo_path: str,
+                   dockerfile_content: str) -> dict:
+    tag = f'autosdlc-sandbox-{session_id}'
+    # Write generated Dockerfile
+    with open(f'{repo_path}/Dockerfile.generated', 'w') as f:
+        f.write(dockerfile_content)
+    # Build image
+    image, _ = client.images.build(
+        path=repo_path, dockerfile='Dockerfile.generated', tag=tag)
+    # Create isolated network
+    net = client.networks.create(
+        f'autosdlc_sandbox_{session_id}',
+        driver='bridge', internal=True)   # NO external egress
+    # Run container
+    container = client.containers.run(
+        tag, detach=True, network=net.name,
+        mem_limit='512m', cpu_period=100000, cpu_quota=50000)
+    return { 'container_id': container.id,
+             'network_id': net.id,
+             'internal_ip': _get_ip(container, net.name) }
+
+def destroy_sandbox(container_id: str, network_id: str):
+    try: client.containers.get(container_id).remove(force=True)
+    except: pass
+    try: client.networks.get(network_id).remove()
+    except: pass
+ 
+6. Functional Requirements
+Phase 1 — Ingestion & Understanding
+ID	Requirement
+FR-101	Accept ZIP upload or public Git URL as input.
+FR-102	Support Python, JS, TS, Go, Java, C#, Ruby, PHP via Tree-sitter.
+FR-103	Parse all source files into AST and index into ChromaDB.
+FR-104	Generate a Mermaid.js architecture diagram showing data flow.
+FR-105	Produce a technical specification Markdown document.
+
+Phase 2 — Logic & Architecture Audit
+ID	Requirement
+FR-201	Perform Big-O complexity analysis on non-trivial functions using radon.
+FR-202	Run cProfile on Python code in the sandbox and report hotspots.
+FR-203	Compare architecture against MVC, Microservices, Hexagonal patterns.
+FR-204	Flag Tight Coupling, God Objects, Circular Dependencies with file + line refs.
+
+Phase 3 — Dynamic Analysis & UI/UX
+ID	Requirement
+FR-301	Auto-generate a Dockerfile for the user's project (detect stack automatically).
+FR-302	Run the container in an isolated Docker bridge network with no external egress.
+FR-303	Use Playwright to navigate all routes and capture full-page screenshots.
+FR-304	Pass screenshots to Gemini 1.5 Flash with WCAG 2.1 AA accessibility prompts.
+FR-305	Generate PyTest suites (Python) and Jest suites (JS/TS) and run them.
+FR-306	Report test coverage as a percentage.
+
+Phase 4 — Security Red-Teaming
+ID	Requirement
+FR-401	Run Semgrep with OWASP Top-10 and secrets rulesets.
+FR-402	Run Bandit for Python-specific security patterns.
+FR-403	Run OWASP ZAP active scan against the running Docker container only.
+FR-404	The Security Agent MUST check the target IP against ALLOWED_DOCKER_CIDR before sending any payload.
+FR-405	Map all findings to CWE IDs.
+FR-406	Generate a Git-format patch (.diff) for every confirmed vulnerability.
+FR-407	Validate patches by re-running the relevant test suite before delivery.
+
+Phase 5 — Deployment Artifacts
+ID	Requirement
+FR-501	Generate GitHub Actions CI/CD YAML tailored to the detected tech stack.
+FR-502	Generate a docker-compose.yml for local dev and staging.
+FR-503	Generate a step-by-step Markdown deployment guide (Railway + Vercel + Supabase).
+FR-504	Include environment variable template (.env.example) in all generated artifacts.
+ 
+7. Non-Functional Requirements
+ID	Category	Requirement
+NFR-01	Performance	Phase 1 ingestion of a 50-file repo must complete within 180s on Ollama local.
+NFR-02	Performance	WebSocket events must stream to frontend within 500ms of state change.
+NFR-03	Security	No user code leaves the system without explicit user consent.
+NFR-04	Security	Sandbox containers must run as non-root with --read-only + seccomp.
+NFR-05	Security	The pentest agent is hard-blocked from contacting IPs outside ALLOWED_DOCKER_CIDR.
+NFR-06	Reliability	Each agent must have a 5-minute timeout and max 3 retries with exponential backoff.
+NFR-07	Scalability	Support concurrent sessions via Celery worker pool (start with 2 workers).
+NFR-08	Observability	All agent actions logged to structured JSON with trace IDs.
+NFR-09	Privacy	All uploaded code and results auto-deleted 24h after session ends (configurable).
+NFR-10	UX	Frontend shows real-time streaming LLM output and per-phase progress bars.
+ 
+8. Step-by-Step Local Development Setup
+Follow these steps in order. Everything runs locally at zero cost. Expected first-run setup time: 20-30 minutes.
+
+8.1 Prerequisites
+Tool	Version	How to Install
+Docker Desktop	4.30+	https://docs.docker.com/get-docker/
+Python	3.11+	https://python.org or pyenv
+Poetry	1.8+	pip install poetry
+Node.js	20 LTS	https://nodejs.org or nvm
+Git	2.40+	https://git-scm.com
+Ollama	Latest	https://ollama.ai
+
+8.2 Clone and Configure
+1.	Clone the repo and copy the environment template:
+git clone https://github.com/your-org/autosdlc.git
+cd autosdlc
+cp .env.example .env
+
+2.	Edit .env — fill in your free API keys:
+•	GROQ_API_KEY — get free at console.groq.com
+•	GEMINI_API_KEY — get free at aistudio.google.com (Google AI Studio)
+•	SECRET_KEY — generate with: openssl rand -hex 32
+
+8.3 Pull Ollama Models
+3.	Start Ollama then pull the models (one-time, cached after first pull):
+ollama serve                            # or it starts automatically
+ollama pull codestral                   # 17GB — best free coding model
+ollama pull llava                       # 4GB  — vision fallback
+ollama pull mistral                     # 4GB  — lightweight backup
+Note: If you have limited disk space, only pull mistral (4GB). Set OLLAMA_MODEL=mistral in .env.
+
+8.4 Start All Services
+4.	Start the infrastructure services:
+docker compose up -d postgres redis chromadb
+
+5.	Run database migrations:
+cd backend
+poetry install
+poetry run alembic upgrade head
+
+6.	Start the FastAPI backend:
+poetry run uvicorn app.main:app --reload --port 8000
+
+7.	Start the Celery worker (new terminal):
+cd backend
+poetry run celery -A app.workers.celery_app worker --loglevel=info -c 2
+
+8.	Start the frontend (new terminal):
+cd frontend
+npm install
+npm run dev
+
+Open http://localhost:3000 — the application is running.
+
+8.5 Verify Everything Works
+Service	URL	Expected Response
+FastAPI docs	http://localhost:8000/docs	Swagger UI
+FastAPI health	http://localhost:8000/health	{"status":"ok"}
+Frontend	http://localhost:3000	AutoSDLC upload page
+ChromaDB	http://localhost:8001/api/v1/heartbeat	{"nanosecond heartbeat":...}
+Ollama	http://localhost:11434/api/tags	List of pulled models
+ 
+9. Free Cloud Deployment
+When you're ready to share the app publicly, deploy it using entirely free cloud services. This setup costs $0/month on the free tiers.
+
+9.1 Architecture
+Component	Service	Free Tier
+Frontend	Vercel	Unlimited deploys, 100GB bandwidth/month
+Backend API	Railway	$5 free credit/month — covers small API
+Celery worker	Railway	Second service in same project
+Database	Supabase OR Neon DB	500MB PostgreSQL / 0.5GB + branching
+Redis	Upstash	10,000 commands/day free
+ChromaDB	Railway container	Use in-memory for free tier
+LLM	Groq API	30 req/min, 6,000 tokens/min free
+Vision	Gemini 1.5 Flash API	1M tokens/day free
+CI/CD	GitHub Actions	Unlimited for public repos
+
+9.2 Deploy Frontend to Vercel
+9.	Push your repo to GitHub (must be public for unlimited free minutes).
+10.	Go to vercel.com — sign in with GitHub.
+11.	Click 'Add New Project' and import your repo.
+12.	Set Root Directory to: frontend
+13.	Add environment variables: NEXT_PUBLIC_API_URL and NEXT_PUBLIC_WS_URL pointing to your Railway backend URL.
+14.	Click Deploy. Vercel gives you a free .vercel.app domain.
+
+9.3 Deploy Backend to Railway
+15.	Go to railway.app — sign in with GitHub.
+16.	Create a new project. Add a service from your GitHub repo.
+17.	Set Root Directory to: backend
+18.	Set Start Command to: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+19.	Add all environment variables from your .env file.
+20.	Add a second service for the Celery worker with command: celery -A app.workers.celery_app worker --loglevel=info
+21.	Railway auto-deploys on every push to main.
+
+9.4 Database — Supabase
+22.	Go to supabase.com — create a free account.
+23.	Create a new project. Note the connection string.
+24.	Set DATABASE_URL in Railway to the Supabase connection string.
+25.	Run migrations remotely: DATABASE_URL=<supabase_url> alembic upgrade head
+
+9.5 GitHub Actions CI/CD
+# .github/workflows/ci.yml
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install poetry && poetry install
+        working-directory: backend
+      - run: poetry run pytest tests/
+        working-directory: backend
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm ci && npm run build
+        working-directory: frontend
+ 
+10. Safety & Security Requirements
+Because AutoSDLC includes an autonomous pentesting agent that can craft and send attack payloads, strict safety controls are mandatory. These are non-negotiable and must be implemented before the Security Agent is activated.
+
+Control	Implementation	Why
+IP Allowlist	Check all target IPs against ALLOWED_DOCKER_CIDR before any payload	Prevents attacking external hosts
+Network Isolation	All sandbox containers run on an internal=True Docker bridge network	No internet egress from sandboxes
+Non-root container	Docker run --user 1000:1000 --read-only	Limits blast radius of compromised sandbox
+Resource limits	mem_limit=512m, cpu_quota=50000	Prevents resource exhaustion attacks
+TTL enforcement	Container destroyed after MAX_SANDBOX_TTL seconds	No long-lived attack surfaces
+Audit logging	Every agent action logged with session_id, timestamp, input_hash	Full traceability
+Data purge	All user code auto-deleted 24h after session end	Privacy compliance
+Auth required	JWT required for all session endpoints	No unauthenticated analysis
+ 
+11. Development Roadmap
+Build in this order. Each milestone is independently testable. Do not start Phase 4 (pentesting) until the sandbox isolation in Phase 3 is fully working and verified.
+
+Milestone	What to Build	Free Tools Used	Target Week
+M1	Repo upload, Tree-sitter AST parsing, ChromaDB indexing	Tree-sitter, ChromaDB, FastAPI	Week 2
+M2	ArchitectAgent — Mermaid blueprint generation via Ollama	Ollama, LangGraph, LlamaIndex	Week 4
+M3	CoderAgent + ComplexityAgent — code review + radon metrics	Ollama, radon, cProfile	Week 6
+M4	Docker sandbox — auto Dockerfile generation + container lifecycle	Docker SDK, FastAPI	Week 8
+M5	VisionAgent — Playwright screenshots + Gemini Flash analysis	Playwright, Gemini free API	Week 10
+M6	TestAgent — generate + run PyTest / Jest suites	PyTest, Jest, Ollama	Week 11
+M7	SecurityAgent — Semgrep + Bandit + OWASP ZAP (with IP allowlist)	Semgrep, Bandit, ZAP	Week 13
+M8	PatcherAgent + ReviewerAgent — patches + validation loop	Ollama, GitPython	Week 15
+M9	DeployerAgent — generate CI/CD YAML + docker-compose + guide	Ollama, Jinja2 templates	Week 16
+M10	Frontend dashboard — upload, live WebSocket progress, report viewer	Next.js, Tailwind, Monaco	Week 19
+M11	Deploy to Railway + Vercel + Supabase (free cloud)	Railway, Vercel, Supabase	Week 20
+M12	Public beta — rate limiting, auth, data purge, load testing	FastAPI middleware, Celery	Week 22
+
+Recommended First Week Tasks
+26.	Install all prerequisites (Docker, Python 3.11, Poetry, Node 20, Ollama)
+27.	Clone or scaffold the monorepo directory structure from Section 4
+28.	Write docker-compose.yml from Section 5.1 and run: docker compose up -d
+29.	Pull Ollama models: ollama pull codestral
+30.	Write the FastAPI main.py with a /health endpoint and verify it starts
+31.	Write the first agent — ArchitectAgent — with a simple Ollama call
+32.	Test: upload a small Python project and get a blueprint back
+
+12. Cost Summary
+Component	Dev (Local)	Staging (Free Cloud)	Production (Scale)
+LLM — code analysis	$0 — Ollama local	$0 — Groq free tier	~$0.60/session — Claude API
+LLM — vision	$0 — LLaVA via Ollama	$0 — Gemini Flash free	~$0.40/session — GPT-4o
+Vector store	$0 — ChromaDB Docker	$0 — ChromaDB on Railway	$70/mo — Pinecone Starter
+Database	$0 — PostgreSQL Docker	$0 — Supabase free 500MB	$30/mo — AWS RDS t3.small
+Cache / Queue	$0 — Redis Docker	$0 — Upstash 10k/day	$15/mo — ElastiCache
+Hosting — backend	$0 — localhost	$0 — Railway $5 credit	$140/mo — AWS EKS
+Hosting — frontend	$0 — localhost	$0 — Vercel hobby	$0 — Vercel still free
+CI/CD	$0 — local / GitHub Actions	$0 — GitHub Actions public	$0 — GitHub Actions
+TOTAL	$0/month	~$0/month	~$245/month + LLM calls
+
+The free stack is sustainable for the full development phase (estimated 5-6 months of building). Switch to paid services only when you have real users and need higher throughput or guaranteed uptime.
+
+END OF DOCUMENT
